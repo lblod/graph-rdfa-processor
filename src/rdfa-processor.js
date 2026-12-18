@@ -1,6 +1,14 @@
 import URIResolver from "./uri-resolver";
 import Node from "./node";
 
+/**
+ * Encodes the characters of an href or src value that may not appear in an IRI (e.g. spaces), like encodeURI does,
+ * but keeps the percent-encoded octets that are already in it: encodeURI alone would turn "%20" into "%2520".
+ */
+function encodeIRIReference(value) {
+  return encodeURI(value).replace(/%25([0-9A-Fa-f]{2})/g, "%$1");
+}
+
 export default class RDFaProcessor extends URIResolver {
   constructor(targetObject) {
     super();
@@ -619,12 +627,12 @@ export default class RDFaProcessor extends URIResolver {
           if (hrefAtt) {
             currentObjectResource = this.resolveAndNormalize(
               base,
-              encodeURI(hrefAtt.value),
+              encodeIRIReference(hrefAtt.value),
             );
           } else if (srcAtt) {
             currentObjectResource = this.resolveAndNormalize(
               base,
-              encodeURI(srcAtt.value),
+              encodeIRIReference(srcAtt.value),
             );
           } else if (
             typeofAtt &&
@@ -682,13 +690,13 @@ export default class RDFaProcessor extends URIResolver {
           if (!typedResource && hrefAtt) {
             typedResource = this.resolveAndNormalize(
               base,
-              encodeURI(hrefAtt.value),
+              encodeIRIReference(hrefAtt.value),
             );
           }
           if (!typedResource && srcAtt) {
             typedResource = this.resolveAndNormalize(
               base,
-              encodeURI(srcAtt.value),
+              encodeIRIReference(srcAtt.value),
             );
           }
           if (
@@ -721,10 +729,10 @@ export default class RDFaProcessor extends URIResolver {
           );
         }
         if (!newSubject && hrefAtt) {
-          newSubject = this.resolveAndNormalize(base, encodeURI(hrefAtt.value));
+          newSubject = this.resolveAndNormalize(base, encodeIRIReference(hrefAtt.value));
         }
         if (!newSubject && srcAtt) {
-          newSubject = this.resolveAndNormalize(base, encodeURI(srcAtt.value));
+          newSubject = this.resolveAndNormalize(base, encodeIRIReference(srcAtt.value));
         }
         if (!newSubject) {
           if (current.parentNode.nodeType == Node.DOCUMENT_NODE) {
@@ -902,9 +910,9 @@ export default class RDFaProcessor extends URIResolver {
             );
           }
           if (!content && hrefAtt) {
-            content = this.resolveAndNormalize(base, encodeURI(hrefAtt.value));
+            content = this.resolveAndNormalize(base, encodeIRIReference(hrefAtt.value));
           } else if (!content && srcAtt) {
-            content = this.resolveAndNormalize(base, encodeURI(srcAtt.value));
+            content = this.resolveAndNormalize(base, encodeIRIReference(srcAtt.value));
           }
           if (content) {
             datatype = RDFaProcessor.objectURI;

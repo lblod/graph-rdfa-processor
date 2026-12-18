@@ -23,7 +23,7 @@ describe("getRDFaGraph", function () {
         assert.equal(graph.toString(), expected);
     });
 
-    it.only("test bug", () => {
+    it("test bug", () => {
         let ht = readFileSync("./bug13.html");
         let { document } = jsdom(ht).defaultView.window;
 
